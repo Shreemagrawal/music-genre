@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Music Genre Explorer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #141E30, #243B55);
+      color: white;
+      text-align: center;
+      padding: 40px;
+    }
+    h1 {
+      margin-bottom: 20px;
+    }
+    select {
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .playlist {
+      margin-top: 15px;
+      text-align: left;
+    }
+    .playlist li {
+      margin: 5px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎶 Music Genre Explorer</h1>
+  <p>Select a genre to explore music:</p>
+
+  <select id="genreSelect">
+    <option value="">-- Choose Genre --</option>
+    <option value="pop">Pop</option>
+    <option value="rock">Rock</option>
+    <option value="jazz">Jazz</option>
+    <option value="classical">Classical</option>
+  </select>
+
+  <div class="card" id="genreInfo" style="display:none;">
+    <h2 id="genreTitle"></h2>
+    <p id="genreDesc"></p>
+    <h3>Sample Playlist:</h3>
+    <ul class="playlist" id="playlist"></ul>
+  </div>
+
+  <script>
+  const select = document.getElementById("genreSelect");
+  const info = document.getElementById("genreInfo");
+  const title = document.getElementById("genreTitle");
+  const desc = document.getElementById("genreDesc");
+  const playlist = document.getElementById("playlist");
+
+  select.addEventListener("change", async function() {
+    const value = this.value;
+    if (value) {
+      try {
+        const response = await fetch(`/api/genre/${value}`);
+        if (!response.ok) throw new Error("Genre not found");
+
+        const data = await response.json();
+        info.style.display = "block";
+        title.textContent = data.title;
+        desc.textContent = data.desc;
+
+        // Clear and populate playlist
+        playlist.innerHTML = "";
+        data.playlist.forEach(song => {
+          const li = document.createElement("li");
+          li.textContent = song;
+          playlist.appendChild(li);
+        });
+      } catch (error) {
+        info.style.display = "none";
+        alert("Error fetching genre data!");
+      }
+    } else {
+      info.style.display = "none";
+    }
+  });
+</script>
+
+</body>
+</html>
